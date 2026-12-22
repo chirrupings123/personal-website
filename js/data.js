@@ -28,10 +28,10 @@ P.projects = [
     feat: ['Full hands, from pre-flop to showdown', 'Side pots, split pots and all-ins', 'Stats, leaderboards and a rebuy cooldown', 'Ships with Docker Compose'],
     stack: ['Python', 'Discord API', 'PostgreSQL', 'Docker'], url: 'https://github.com/chirrupings123/discord_poker_bot',
     note: 'The table on this page is a small two-player version with play chips.', },
-  { id: 'felicity', name: 'Felicity', kind: 'Festival identity',
-    lead: "Identity, posters and merch for IIIT Hyderabad's annual cultural fest.",
+  { id: 'felicity', name: 'Felicity', kind: 'Design, Procreate',
+    lead: "Posters and merch for IIIT Hyderabad's annual cultural fest.",
     sum: 'Designed under the kind of deadline pressure that rearranges your personality permanently.',
-    feat: ['Visual identity', 'Event posters', 'Merch graphics'],
+    feat: ['Event posters', 'Merch graphics'],
     stack: ['Procreate'],
     note: 'The artwork itself is shown on request.', },
 ];
