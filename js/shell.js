@@ -1,6 +1,6 @@
 /* The shell: pages, command line, keyboard, boot sequence and the button nobody should press. */
 (function () {
-  const { $, $$, el, btn } = P, VIEWS = ['home', 'work', 'about', 'skills', 'contact'], MAIL = 'pratyush10506@icloud.com';
+  const { $, $$, el, btn } = P, VIEWS = ['home', 'work', 'about', 'skills', 'contact'], MAIL = 'pratyush10506@gmail.com';
   const byId = (id) => P.projects.find((p) => p.id === id);
 
   /* ---- work list ---- */
