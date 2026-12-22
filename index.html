@@ -95,12 +95,13 @@
             </ul>
           </div>
           <form class="win active" id="form" novalidate>
-            <div class="wt"><b>New message</b><small>opens in your mail app</small></div>
+            <div class="wt"><b>New message</b><small id="form-how">opens in your mail app</small></div>
             <div class="wbody form">
               <label>Your name <input name="name" autocomplete="name" required></label>
+              <label id="form-email" hidden>Your email <input name="email" type="email" autocomplete="email"></label>
               <label>What's it about? <input name="subject"></label>
               <label>Message <textarea name="message" required></textarea></label>
-              <div class="row"><button class="btn loud" type="submit">Write the email</button><button class="btn" type="button" id="copy-mail">Copy my address</button></div>
+              <div class="row"><button class="btn loud" type="submit" id="form-go">Write the email</button><button class="btn" type="button" id="copy-mail">Copy my address</button></div>
               <p class="form-say" id="form-say" role="status"></p>
             </div>
           </form>

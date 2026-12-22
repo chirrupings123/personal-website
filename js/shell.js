@@ -47,10 +47,20 @@
 
   /* ---- contact ---- */
   const say = (t, bad) => { const s = $('#form-say'); s.textContent = t; s.classList.toggle('err', !!bad); };
-  $('#form').addEventListener('submit', (e) => {
-    e.preventDefault(); const f = e.target.elements, miss = !f.name.value.trim() ? f.name : !f.message.value.trim() ? f.message : null;
-    if (miss) { say(miss === f.name ? 'Add your name so I know who to blame.' : 'The message is empty. Write something, anything.', true); miss.focus(); P.snd.err(); return; }
-    location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(f.subject.value.trim() || 'Hello from ' + f.name.value.trim()) + '&body=' + encodeURIComponent(f.message.value.trim() + '\n\n' + f.name.value.trim()); say('Your mail app should be open with the message ready. Nothing opened? Copy the address instead.'); P.mood('love', 4000);
+  const direct = !!P.formEndpoint; // with an endpoint the form sends by itself; without one it opens the visitor's mail app
+  if (direct) { $('#form-how').textContent = 'straight to my inbox'; $('#form-email').hidden = false; $('#form-go').textContent = 'Send message'; }
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const form = e.target, f = form.elements, go = $('#form-go'), v = (k) => f[k].value.trim(); if (go.disabled) return;
+    const bad = !v('name') ? ['name', 'Add your name.'] : direct && (!v('email') || !f.email.checkValidity()) ? ['email', 'Add a working email address so I can reply.'] : !v('message') ? ['message', 'Write a message first.'] : null;
+    if (bad) { say(bad[1], true); f[bad[0]].focus(); P.snd.err(); return; }
+    const subject = v('subject') || 'Hello from ' + v('name');
+    if (!direct) { location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(v('message') + '\n\n' + v('name')); say('Your mail app should be open with the message ready. Nothing opened? Copy the address instead.'); P.mood('love', 4000); return; }
+    const data = new FormData(form); data.set('subject', subject); go.disabled = true; go.textContent = 'Sending...'; say('');
+    try {
+      const r = await fetch(P.formEndpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw r.status;
+      form.reset(); say('Message sent.'); P.snd.ok(); P.mood('love', 4000);
+    } catch { say('That did not send. Your message is still here, so try again, or email ' + MAIL + '.', true); P.snd.err(); } // keep what they wrote
+    go.disabled = false; go.textContent = 'Send message';
   });
   const copyMail = async () => { try { await navigator.clipboard.writeText(MAIL); return 'Copied ' + MAIL; } catch { return 'Copying is blocked here. The address is ' + MAIL; } };
   $('#copy-mail').addEventListener('click', async () => { say(await copyMail()); P.snd.ok(); });

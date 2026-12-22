@@ -43,4 +43,7 @@ P.skills = {
   'Design': [['Procreate', 'felicity', 'knights'], ['Blender', 'knights'], ['Figma'], ['Illustrator'], ['Photoshop'], ['UI and UX']],
 };
 
+/* Where the contact form sends messages, like 'https://formspree.io/f/abcdwxyz'. Empty: it opens the visitor's mail app instead. */
+P.formEndpoint = 'https://formspree.io/f/mbgypjlb';
+
 P.ticker = ['open to work', 'my sleep schedule is undefined', 'press / and start typing', 'shipped, mostly', 'the colliders are suspicious', 'four aces are hidden on this site', 'stack overflow, both kinds', 'git, sometimes', 'up 20 years, 2 of which were productive', 'fix: remove console.log (added different console.log)'];
