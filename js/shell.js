@@ -1,6 +1,6 @@
 /* The shell: pages, command line, keyboard, boot sequence and the button nobody should press. */
 (function () {
-  const { $, $$, el, btn } = P, VIEWS = ['home', 'work', 'about', 'skills', 'contact'], MAIL = 'pratyush10506@gmail.com';
+  const { $, $$, el, btn } = P, VIEWS = ['home', 'work', 'now', 'about', 'skills', 'contact'], MAIL = 'pratyush10506@gmail.com';
   const byId = (id) => P.projects.find((p) => p.id === id);
 
   /* ---- work list ---- */
@@ -39,7 +39,7 @@
     const m = $('#mod-name'); m.textContent = name; const lab = $('#mod-label'); lab.textContent = ''; if (p) { const back = el('a', '', 'back to all work'); back.href = '#/work'; lab.append(back); } else lab.textContent = 'Pratyush Kumar Mahato';
     document.title = view === 'home' ? 'Pratyush Kumar Mahato' : name[0].toUpperCase() + name.slice(1) + ', Pratyush Kumar Mahato';
     $$('#nav a').forEach((a) => (a.dataset.r === (p ? 'work' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-    if (view === 'home') P.layoutHome(); if (first) { first = false; return; }
+    if (view === 'home') P.layoutHome(); if (view === 'now') P.layoutNow(); if (first) { first = false; return; }
     m.classList.remove('frag'); void m.offsetWidth; m.classList.add('frag'); v.classList.add('in'); P.snd.nav(); P.log('opened ' + name.toLowerCase()); if (document.activeElement !== $('#cmd-in')) v.focus({ preventScroll: true });
   }
   const go = (h) => { if (location.hash === h || (!location.hash && h === '#/')) route(); else location.hash = h; };
@@ -72,9 +72,9 @@
   const find = (q) => { q = (q || '').toLowerCase().replace(/[^a-z]/g, ''); return q && (P.projects.find((p) => p.id === q || p.name.toLowerCase().replace(/\W/g, '') === q) || P.projects.find((p) => (p.id + p.name).toLowerCase().replace(/[^a-z]/g, '').includes(q))); };
   const CMDS = {
     help: ['list every command', () => Object.entries(CMDS).forEach(([k, v]) => v[0] && print(k.padEnd(11) + v[0]))],
-    open: ['open a project or page: open knights', (a) => { const q = a.join(''), p = VIEWS.includes(q) ? null : find(q); if (!q) throw 'open what? try: open ' + P.projects[1].id; if (!p && !VIEWS.includes(q)) throw 'nothing called ' + a.join(' ') + '. type ls to see everything'; go(p ? '#/work/' + p.id : '#/' + (q === 'home' ? '' : q)); return true; }],
+    open: ['open a project or page: open knights', (a) => { let q = a.join(''); if (q === 'fed' || q === 'keephimfed') q = 'now'; const p = VIEWS.includes(q) ? null : find(q); if (!q) throw 'open what? try: open ' + P.projects[1].id; if (!p && !VIEWS.includes(q)) throw 'nothing called ' + a.join(' ') + '. type ls to see everything'; go(p ? '#/work/' + p.id : '#/' + (q === 'home' ? '' : q)); return true; }],
     ls: ['list the projects', () => P.projects.forEach((p) => print(p.id.padEnd(14) + p.kind))],
-    home: ['', () => CMDS.open[1](['home'])], work: ['all projects', () => CMDS.open[1](['work'])], about: ['who I am', () => CMDS.open[1](['about'])], skills: ['what I use', () => CMDS.open[1](['skills'])], contact: ['write to me', () => CMDS.open[1](['contact'])],
+    home: ['', () => CMDS.open[1](['home'])], work: ['all projects', () => CMDS.open[1](['work'])], now: ['what I am working on', () => CMDS.open[1](['now'])], about: ['who I am', () => CMDS.open[1](['about'])], skills: ['what I use', () => CMDS.open[1](['skills'])], contact: ['write to me', () => CMDS.open[1](['contact'])],
     email: ['copy my address', async () => print(await copyMail(), 'acc')],
     github: ['open my GitHub', () => { window.open('https://github.com/chirrupings123', '_blank', 'noopener'); print('opened in a new tab'); }],
     theme: ['noir, bleach or infrared', (a) => { if (!a[0]) P.nextSkin(); else if (P.SKINS.includes(a[0])) P.set('skin', a[0]); else throw 'no theme called ' + a[0] + '. pick ' + P.SKINS.join(', '); print('theme is now ' + document.documentElement.dataset.skin); }],
@@ -116,7 +116,7 @@
   addEventListener('keydown', (e) => {
     if (!$('#boot').hidden || e.metaKey || e.ctrlKey || e.altKey) return; if (!$('#hijack').hidden) { if (e.key === 'Escape') endHijack(); return; }
     const t = e.target; if (/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-    if (e.key === '/') { e.preventDefault(); inp.focus(); } else if (/^[1-5]$/.test(e.key)) go('#/' + (e.key === '1' ? '' : VIEWS[e.key - 1])); else if (e.key === 'Escape') { if (/^#\/work\/./.test(location.hash)) go('#/work'); else if (location.hash.length > 2) go('#/'); }
+    if (e.key === '/') { e.preventDefault(); inp.focus(); } else if (/^[1-6]$/.test(e.key)) go('#/' + (e.key === '1' ? '' : VIEWS[e.key - 1])); else if (e.key === 'Escape') { if (/^#\/work\/./.test(location.hash)) go('#/work'); else if (location.hash.length > 2) go('#/'); }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !$('#v-work').hidden) { e.preventDefault(); const rows = $$('.w-row'), i = rows.indexOf(document.activeElement); rows[i < 0 ? 0 : P.clamp(i + (e.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1)].focus(); }
     else if (/^[a-z]$/i.test(e.key) && !t.closest('.demo')) inp.focus(); // the letter then lands in the command line
   });

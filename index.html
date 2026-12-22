@@ -61,6 +61,21 @@
 
       <section class="view" id="v-project" tabindex="-1" aria-label="Project" hidden></section>
 
+      <section class="view" id="v-now" tabindex="-1" aria-label="Currently working on" hidden>
+        <div class="fed">
+          <div class="fed-stage" id="fed-stage"><canvas id="fed-title" aria-hidden="true"></canvas><span class="fed-tag">Currently working on</span></div>
+          <div class="fed-hunger" aria-hidden="true"><span>hunger</span><div class="fed-bar"><i id="fed-level"></i></div><b id="fed-say">Mm.</b></div>
+          <div class="fed-copy">
+            <h2 class="sr">Keep Him Fed</h2>
+            <p class="big">There's a devil on your shoulder, and he's eating you.</p>
+            <div>
+              <p>A fast 3D parkour runner that never ends. Your health is always draining, and the only way to get it back is to kill enemies and feed them to him. He's picky, so do it with style.</p>
+              <ul class="tags"><li>Unity</li><li>C#</li><li>HLSL</li><li>Early development</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="view" id="v-about" tabindex="-1" aria-label="About" hidden>
         <div class="about">
           <div class="prose">
@@ -115,9 +130,10 @@
       <nav class="nav" id="nav" aria-label="Sections">
         <a href="#/" data-r="home"><kbd>1</kbd>Home</a>
         <a href="#/work" data-r="work"><kbd>2</kbd>Work</a>
-        <a href="#/about" data-r="about"><kbd>3</kbd>About</a>
-        <a href="#/skills" data-r="skills"><kbd>4</kbd>Skills</a>
-        <a href="#/contact" data-r="contact"><kbd>5</kbd>Contact</a>
+        <a href="#/now" data-r="now"><kbd>3</kbd>Now</a>
+        <a href="#/about" data-r="about"><kbd>4</kbd>About</a>
+        <a href="#/skills" data-r="skills"><kbd>5</kbd>Skills</a>
+        <a href="#/contact" data-r="contact"><kbd>6</kbd>Contact</a>
       </nav>
       <div class="r-sec"><div class="r-h"><span>this page, live</span><span id="fps">– fps</span></div><div class="r-bars" id="bars" aria-hidden="true"></div></div>
       <div class="r-sec r-now"><div class="r-h">right now</div><ul><li>Hunting a bug that definitely existed yesterday</li><li>Convincing myself the segfault is a feature</li></ul></div>
@@ -146,6 +162,7 @@
 <script src="js/me.js"></script>
 <script src="js/poker.js"></script>
 <script src="js/aces.js"></script>
+<script src="js/fed.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
