@@ -120,6 +120,60 @@
           </form>
         </div>
       </section>
+      <section class="view" id="v-resume" tabindex="-1" aria-label="Resume" hidden>
+        <div class="comic">
+          <article class="pn wide splash" id="splash" style="--i:0"><div class="in">
+            <h2>Pratyush Kumar Mahato</h2>
+            <p class="cap">+91 <span class="mask" role="img" aria-label="phone number hidden"><i></i><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i><i></i></span> | <a href="mailto:pratyush10506@gmail.com">pratyush10506@gmail.com</a> | Hyderabad, India</p>
+            <p class="bubble">Computer Science student (B.Tech + M.S.) at IIIT Hyderabad seeking a software engineering internship. Strong fundamentals in data structures, algorithms, object-oriented programming and operating systems, applied in projects built with Python, C++ and C#. Hands-on project work in backend development with PostgreSQL and Docker.</p>
+            <p class="cap low"><a href="https://github.com/chirrupings123" target="_blank" rel="noopener">github.com/chirrupings123</a> | <a href="https://linkedin.com/in/pratyush-kumar-mahato-4ba2b6352" target="_blank" rel="noopener">linkedin.com/in/pratyush-kumar-mahato-4ba2b6352</a></p>
+            <canvas id="splash-me" aria-hidden="true"></canvas>
+          </div></article>
+          <article class="pn l cyan" style="--i:1"><div class="in">
+            <h3>Education</h3>
+            <p><b>International Institute of Information Technology, Hyderabad (IIIT-H)</b><em>2025 - 2030</em></p>
+            <p>B.Tech + M.S. by Research (Dual Degree), Computer Science and Engineering</p>
+            <p>Relevant Coursework: Data Structures and Algorithms, C Programming, Automata Theory</p>
+            <p><b>Loyola School, Jamshedpur</b> | Class XII (ISC, Science): 93.6%<em>2024</em></p>
+            <p><b>Loyola School, Jamshedpur</b> | Class X (ICSE): 95.2%<em>2022</em></p>
+          </div></article>
+          <article class="pn r volt" style="--i:2"><div class="in">
+            <h3>Technical Skills</h3>
+            <p><b>Programming Languages:</b> Python, C++, C, C#, Java (basic)</p>
+            <p><b>Databases and Backend:</b> PostgreSQL, SQLAlchemy, Docker</p>
+            <p><b>Tools and Testing:</b> Git, Linux, Make, pytest, unit testing, integration testing</p>
+            <p><b>Libraries and Frameworks:</b> OpenCV, MediaPipe, Unity</p>
+            <p><b>Core Concepts:</b> Data Structures and Algorithms, Object-Oriented Programming, Operating Systems</p>
+            <p><b>Spoken Languages:</b> English, Hindi</p>
+          </div></article>
+          <h2 class="strip" style="--i:3">Projects</h2>
+            <article class="pn l pink" style="--i:4"><div class="in">
+              <h3>Discord Poker Bot - Multiplayer Texas Hold'em</h3>
+              <p class="tools">Python, PostgreSQL, SQLAlchemy, Docker<em>Jun 2026</em></p>
+              <ul><li>Developed a 2.5k-line asynchronous Python backend for multiplayer No-Limit Texas Hold'em.</li><li>Engineered the hand-ranking algorithm, betting state machine and side pots, covered by 30 pytest unit tests.</li><li>Stored user balances and leaderboards in a PostgreSQL database through SQLAlchemy; containerised with Docker.</li></ul>
+            </div></article>
+            <article class="pn r cyan" style="--i:5"><div class="in">
+              <h3>SpiderShell - Unix Shell</h3>
+              <p class="tools">C++17, POSIX, Linux, Make<em>Jun 2026</em></p>
+              <ul><li>Built a Unix shell from scratch in C++17 (about 750 lines, 7 modules) with process management via fork, execvp and waitpid, chained pipelines, and input, output and append redirection.</li><li>Implemented background job control with non-blocking waitpid (WNOHANG) to prevent zombie processes.</li><li>Wrote a line editor with Tab completion; added unit tests, integration tests and architecture documentation.</li></ul>
+            </div></article>
+            <article class="pn l volt alt" style="--i:6"><div class="in">
+              <h3>SpiderSense - Real-Time Gesture Interface</h3>
+              <p class="tools">Python, OpenCV, MediaPipe<em>Jun 2026</em></p>
+              <ul><li>Built a real-time computer vision application that controls the mouse by tracking 21 hand landmarks per frame.</li><li>Mapped 4 hand gestures to operating system actions, with jitter smoothing and per-user motion calibration.</li></ul>
+            </div></article>
+            <article class="pn r pink alt" style="--i:7"><div class="in">
+              <h3>Small Knights - 2D Action RPG</h3>
+              <p class="tools">C#, Unity, Blender</p>
+              <ul><li>Built a 2D game in C# as sole developer, refining combat and levels using feedback from game developers.</li></ul>
+            </div></article>
+            <article class="pn wide last volt" style="--i:8"><div class="in">
+              <h3>Achievements and Activities</h3>
+              <ul><li>Invited to present my game to attendees at the Indie 60 booth, IGDC 2026, as one of the youngest invitees.</li><li>Worked in the design team for Felicity, the college festival; member of E-Cell, Gaming Club and Art Society.</li><li>Board member, Loyola Designing Club; chief illustrator for the school's annual magazine, The Loyolean.</li></ul>
+            </div></article>
+          <p class="get"><a class="btn" href="assets/Pratyush_Kumar_Mahato_Resume.pdf" download>Download the PDF</a></p>
+        </div>
+      </section>
     </main>
 
     <aside class="rail" aria-label="Sidebar">
@@ -130,7 +184,7 @@
         <a href="#/about" data-r="about"><kbd>4</kbd>About</a>
         <a href="#/skills" data-r="skills"><kbd>5</kbd>Skills</a>
         <a href="#/contact" data-r="contact"><kbd>6</kbd>Contact</a>
-        <a href="assets/Pratyush_Kumar_Mahato_Resume.pdf" id="nav-resume" target="_blank" rel="noopener"><kbd>7</kbd>Resume</a>
+        <a href="#/resume" data-r="resume"><kbd>7</kbd>Resume</a>
       </nav>
       <div class="r-sec"><div class="r-h"><span>this page, live</span><span id="fps">– fps</span></div><div class="r-bars" id="bars" aria-hidden="true"></div></div>
       <div class="r-sec r-now"><div class="r-h">right now</div><ul><li>Hunting a bug that definitely existed yesterday</li><li>Convincing myself the segfault is a feature</li></ul></div>
@@ -160,6 +214,7 @@
 <script src="js/poker.js"></script>
 <script src="js/aces.js"></script>
 <script src="js/fed.js"></script>
+<script src="js/comic.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
