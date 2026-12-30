@@ -39,7 +39,7 @@
     const m = $('#mod-name'); m.textContent = name; const lab = $('#mod-label'); lab.textContent = ''; if (p) { const back = el('a', '', 'back to all work'); back.href = '#/work'; lab.append(back); } else lab.textContent = 'Pratyush Kumar Mahato';
     document.title = view === 'home' ? 'Pratyush Kumar Mahato' : name[0].toUpperCase() + name.slice(1) + ', Pratyush Kumar Mahato';
     $$('#nav a').forEach((a) => (a.dataset.r === (p ? 'work' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-    if (view === 'home') P.layoutHome(); if (view === 'now') P.layoutNow(); if (view === 'resume') P.layoutResume(); if (first) { first = false; return; }
+    if (view === 'home') P.layoutHome(); if (view === 'now') P.layoutNow(); if (view === 'resume') P.layoutResume(); document.documentElement.dataset.view = view; if (first) { first = false; return; }
     m.classList.remove('frag'); void m.offsetWidth; m.classList.add('frag'); v.classList.add('in'); P.snd.nav(); P.log('opened ' + name.toLowerCase()); if (document.activeElement !== $('#cmd-in')) v.focus({ preventScroll: true });
   }
   const go = (h) => { if (location.hash === h || (!location.hash && h === '#/')) route(); else location.hash = h; };
