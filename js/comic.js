@@ -9,6 +9,7 @@
   };
   paper.addEventListener('click', (e) => { if (!e.target.closest('a')) setZoom(!view.classList.contains('zoomed'), e); });
   zoom.addEventListener('click', () => setZoom(!view.classList.contains('zoomed')));
+  const me = P.figure('spider', 1.2); $('#cx-me').append(me.cv);
   P.layoutResume = () => { // the entrance replays each time the page opens
     setZoom(false); timers.forEach(clearTimeout); if (!P.motion()) return; const c = $('.cx'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
     timers = [setTimeout(() => P.snd.hit(), 60), setTimeout(() => P.snd.slam(), 1080)];

@@ -12,32 +12,34 @@
     angryL: ['##.....', '#####..', '#######', '.######', '..####.'],
     angryR: ['.....##', '..#####', '#######', '######.', '.####..'],
   };
+  P.FACE = FACE;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const base = document.createElement('canvas'); base.width = PW; base.height = PH;
-  let ready = false, grey = null, alpha = null, rim = null, tape = null;
+  let ready = false, photo = null;
   const me = (P.me = { mood: 'open', until: 0, look: [0, 0], shake: 0, on: false, py: -1, vx: 0 });
   P.mood = (m, ms = 1600) => { me.mood = m; me.until = performance.now() + ms; if (m === 'dead' || m === 'angry') me.shake = 1; };
 
   const hex = (c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-  function bake() { // one-bit pass, redone only when the theme changes
-    if (!grey) return;
-    const g = base.getContext('2d'), im = g.createImageData(PW, PH), dark = hex(P.col.ground), light = hex(P.col.ink), volt = hex(P.col.acc), paper = document.documentElement.dataset.skin === 'bleach';
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-      const i = y * PW + x; if (!alpha[i]) continue;
+  P.readPhoto = (im, w, h) => { // red = grey level, green = the part that glows, alpha = cut-out
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h).data, n = w * h, o = { grey: new Uint8Array(n), alpha: new Uint8Array(n), rim: new Uint8Array(n), tape: new Uint8Array(n) };
+    for (let i = 0; i < n; i++) { o.grey[i] = d[i * 4]; o.alpha[i] = d[i * 4 + 3] > 127 ? 1 : 0; o.tape[i] = d[i * 4 + 1] > 127 ? 1 : 0; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (o.alpha[i]) o.rim[i] = (x && !o.alpha[i - 1]) || (x < w - 1 && !o.alpha[i + 1]) || (y && !o.alpha[i - w]) ? 1 : 0; }
+    return o;
+  };
+  P.dither = (g, { grey, alpha, rim, tape, soft }, w, h) => { // one-bit pass, redone only when the theme changes
+    const im = g.createImageData(w, h), dark = hex(P.col.ground), light = hex(P.col.ink), volt = hex(P.col.acc), paper = document.documentElement.dataset.skin === 'bleach';
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x; if (!alpha[i]) continue;
       const lit = grey[i] > (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) * 13 + 18; // on the paper theme the photo stays positive, so ink fills the shadows
-      const c = tape[i] && lit ? volt : paper ? (rim[i] || !lit ? light : dark) : rim[i] || lit ? light : dark;
+      const c = tape[i] && lit ? volt : paper ? (rim[i] || !lit ? light : dark) : (rim[i] && !soft) || lit ? light : dark;
       im.data.set([c[0], c[1], c[2], 255], i * 4);
     }
     g.putImageData(im, 0, 0);
-  }
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, PW, PH).data; grey = new Uint8Array(PW * PH); alpha = new Uint8Array(PW * PH); rim = new Uint8Array(PW * PH); tape = new Uint8Array(PW * PH);
-    for (let i = 0; i < grey.length; i++) { grey[i] = d[i * 4]; alpha[i] = d[i * 4 + 3] > 127 ? 1 : 0; tape[i] = d[i * 4 + 1] > 127 ? 1 : 0; }
-    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const i = y * PW + x; if (alpha[i]) rim[i] = !(x && alpha[i - 1] && x < PW - 1 && alpha[i + 1] && y && alpha[i - PW]) ? 1 : 0; }
-    bake(); ready = true; draw(performance.now());
   };
+  const bake = () => { if (photo) P.dither(base.getContext('2d'), photo, PW, PH); };
+  const img = new Image();
+  img.onload = () => { photo = P.readPhoto(img, PW, PH); bake(); ready = true; draw(performance.now()); };
   img.src = window.PORTRAIT; P.onSkin.push(bake);
 
   /* paint the portrait into any context at 1 cell per pixel */

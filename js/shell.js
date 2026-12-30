@@ -100,7 +100,7 @@
   async function run(line) {
     line = line.trim(); inp.value = ''; if (!line) { suggest(); return; } hist = [line, ...hist.filter((h) => h !== line)].slice(0, 50); P.store.set('hist', hist); hi = -1; out.textContent = ''; print('guest@pratyush › ' + line, 'dim');
     const [c, ...a] = line.toLowerCase().split(/\s+/); let quiet = false;
-    try { if (Object.hasOwn(CMDS, c)) quiet = await CMDS[c][1](a); else if (find(c)) quiet = CMDS.open[1]([c]); else throw c + ': command not found. type help for the ones that exist'; P.snd.ok(); } catch (e) { print(String(e), 'err'); P.snd.err(); P.interfere(); P.mood('dead'); }
+    try { if (Object.hasOwn(CMDS, c)) quiet = await CMDS[c][1](a); else if (find(c)) quiet = CMDS.open[1]([c]); else throw c + ': command not found. type help for the ones that exist'; P.snd.ok(); } catch (e) { print(String(e), 'err'); P.snd.err(); P.interfere(); P.mood('dead'); P.oops(line); }
     if (quiet === true) out.textContent = ''; suggest(); P.log('ran ' + line.slice(0, 40)); if (quiet === true && matchMedia('(pointer: coarse)').matches) inp.blur();
   }
   const mark = () => $$('.sg', sugg).forEach((b, i) => { b.classList.toggle('on', i === si); if (i === si) b.scrollIntoView({ block: 'nearest' }); });
@@ -143,13 +143,12 @@
         h.style.background = c[bg]; h.style.color = c[fg]; h.textContent = ''; const s = el('div', 'slam'), w = el('span', '', word); s.append(w); h.append(s); w.style.display = 'inline-block'; w.style.fontSize = '100px'; const k = Math.min((innerWidth * 0.94) / w.offsetWidth, (innerHeight * 0.9) / 74); w.style.fontSize = 100 * k + 'px'; P.snd.slam(); await P.sleep(430); if (id !== hj) return;
       }
     }
-    h.textContent = ''; h.style.background = c.acc; h.style.color = c['on-acc']; const cv = el('canvas'), g = cv.getContext('2d'), e = el('div', 'end'), low = el('div'), row = el('div', 'row'); cv.setAttribute('aria-hidden', 'true');
-    const size = () => { const s = Math.max(2, Math.floor((innerHeight * 0.72) / P.ME.h)); cv.width = Math.ceil(innerWidth / s); cv.height = P.ME.h; cv.style.width = cv.width * s + 'px'; cv.style.height = cv.height * s + 'px'; cv.style.left = 0; }; size(); addEventListener('resize', size);
-    const w = el('a', 'btn', 'Email me'); w.href = 'mailto:' + MAIL; row.append(w, btn('Give me my screen back', endHijack)); low.append(el('p', '', "I build games, shells and posters, and I'm open to work."), row); e.append(el('b', '', 'Hire me'), low); h.append(cv, e); w.focus({ preventScroll: true }); P.snd.slam();
-    let x = 0; stopHj = P.every(20, (t, dt) => { g.clearRect(0, 0, cv.width, cv.height); if (P.motion()) x += dt * 26; const step = P.ME.w - 26, n = Math.ceil(cv.width / step) + 1; for (let i = 0; i < n; i++) P.paintMe(g, Math.round(i * step - (x % step)), 0, t); }); offSize = () => removeEventListener('resize', size);
+    h.textContent = ''; h.style.background = c.ground; h.style.color = ''; const e = el('div', 'end'), low = el('div'), row = el('div', 'row'), face = P.fullFace(h), quit = btn('Give me my screen back', endHijack);
+    const w = el('a', 'btn', 'Email me'); w.href = 'mailto:' + MAIL; row.append(w, quit); low.append(el('p', '', "I build games, shells and posters, and I'm open to work."), row); e.append(el('b', '', 'Hire me'), low); h.append(e); w.focus({ preventScroll: true }); P.snd.slam(); stopHj = face.stop;
+    for (const [n, m] of [[w, 'love'], [quit, 'dead']]) { n.addEventListener('pointerenter', () => face.mood(m)); n.addEventListener('pointerleave', () => face.mood(null)); }
   }
-  let stopHj = null, offSize = null;
-  function endHijack() { hj++; if (stopHj) stopHj(); if (offSize) offSize(); stopHj = offSize = null; $('#hijack').hidden = true; $('#hijack').textContent = ''; $('#app').inert = false; P.mood('happy', 2500); shutter(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+  let stopHj = null;
+  function endHijack() { hj++; if (stopHj) stopHj(); stopHj = null; $('#hijack').hidden = true; $('#hijack').textContent = ''; $('#app').inert = false; P.mood('happy', 2500); shutter(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
 
   route(); P.boot();
 })();

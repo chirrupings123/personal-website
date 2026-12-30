@@ -83,11 +83,11 @@
             <p>I'm Pratyush, a second-year student at IIIT Hyderabad. I work across game development (Unity, Unreal, Godot), systems programming (C and C++) and the web.</p>
             <p>When I'm not coding I do visual design for E-Cell, The Gaming Club, ArtSoc and the Felicity fest. Yes, all four. No, I don't know what <button class="hid" type="button" data-ace="0">free time</button> means.</p>
           </div>
-          <dl class="facts">
+          <div class="facts-side"><dl class="facts">
             <div><dt>Studying</dt><dd>B.Tech + MS by Research in Computer Science, IIIT Hyderabad</dd></div>
             <div><dt>Designing for</dt><dd>E-Cell, The Gaming Club, ArtSoc, Felicity</dd></div>
             <div><dt>Looking for</dt><dd>Internships, game collabs and freelance design</dd></div>
-          </dl>
+          </dl><div class="about-me" id="about-me"></div></div>
         </div>
       </section>
 
@@ -107,17 +107,18 @@
               <li><a href="https://instagram.com/_chirrupings_" target="_blank" rel="noopener">Instagram <span>@_chirrupings_</span></a></li>
             </ul>
           </div>
+          <div class="form-side"><div class="lean" id="lean"></div>
           <form class="win active" id="form" novalidate>
             <div class="wt"><b>New message</b><small id="form-how">opens in your mail app</small></div>
             <div class="wbody form">
-              <label>Your name <input name="name" autocomplete="name" required></label>
-              <label id="form-email" hidden>Your email <input name="email" type="email" autocomplete="email"></label>
+              <div class="two"><label>Your name <input name="name" autocomplete="name" required></label>
+              <label id="form-email" hidden>Your email <input name="email" type="email" autocomplete="email"></label></div>
               <label>What's it about? <input name="subject"></label>
               <label>Message <textarea name="message" required></textarea></label>
               <div class="row"><button class="btn loud" type="submit" id="form-go">Write the email</button><button class="btn" type="button" id="copy-mail">Copy my address</button></div>
               <p class="form-say" id="form-say" role="status"></p>
             </div>
-          </form>
+          </form></div>
         </div>
       </section>
       <section class="view" id="v-resume" tabindex="-1" aria-label="Resume" hidden>
@@ -131,6 +132,7 @@
             <a style="left:6.52%;top:7.8%;width:19.97%;height:1.42%" href="https://github.com/chirrupings123" target="_blank" rel="noopener" aria-label="GitHub"></a>
             <a style="left:27.74%;top:7.8%;width:38.61%;height:1.42%" href="https://linkedin.com/in/pratyush-kumar-mahato-4ba2b6352" target="_blank" rel="noopener" aria-label="LinkedIn"></a>
           </div>
+          <div class="cx-me" id="cx-me" aria-hidden="true"></div>
           <div class="cx-bam" aria-hidden="true"><span>Bam!</span></div>
           <p class="cx-bar"><button class="btn" type="button" id="paper-zoom" aria-pressed="false">Zoom in</button><a class="btn" href="assets/Pratyush_Kumar_Mahato_Resume.pdf" download>Download the PDF</a></p>
         </div>
@@ -172,6 +174,8 @@
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/me.js"></script>
+<script src="js/crew-data.js"></script>
+<script src="js/crew.js"></script>
 <script src="js/poker.js"></script>
 <script src="js/aces.js"></script>
 <script src="js/fed.js"></script>

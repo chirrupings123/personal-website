@@ -25,10 +25,10 @@
     const draw = () => {
       if (stop && got.size === 4) return; // a hand is in play; leave it alone
       if (stop) { stop(); stop = null; } host.textContent = '';
-      if (got.size === 4) { stop = P.poker(host); return; }
+      if (got.size === 4) { stop = P.poker(host); const side = el('div', 'seat-me in-play'); side.append(P.figure('poker', 1.25).cv); host.prepend(side); return; }
       const w = el('div', 'locked'), ul = el('ul', 'clues');
       P.HINTS.forEach((h, i) => { const li = el('li', got.has(i) ? 'got' : ''); li.append(got.has(i) ? mini(i) : el('div', 'card mini slot', '?'), el('span', '', got.has(i) ? 'Found the ace of ' + NAMES[i] + '.' : h)); ul.append(li); });
-      w.append(el('h3', '', 'This table is closed'), el('p', '', 'The deck is short four aces. They are hidden around this site. Bring them back and you can play the bot.'), ul); host.append(w);
+      const fg = P.figure('poker', 1.35), side = el('div', 'seat-me'); side.append(fg.cv); const w0 = el('div', 'locked-in'); w.append(side, w0); w0.append(el('h3', '', 'This table is closed'), el('p', '', 'The deck is short four aces. They are hidden around this site. Bring them back and you can play the bot.'), ul); host.append(w);
     };
     WATCH.add(draw); P.onSkin.push(draw); draw();
     return () => { WATCH.delete(draw); P.onSkin = P.onSkin.filter((f) => f !== draw); if (stop) stop(); };
