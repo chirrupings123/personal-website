@@ -72,8 +72,9 @@
   const find = (q) => { q = (q || '').toLowerCase().replace(/[^a-z]/g, ''); return q && (P.projects.find((p) => p.id === q || p.name.toLowerCase().replace(/\W/g, '') === q) || P.projects.find((p) => (p.id + p.name).toLowerCase().replace(/[^a-z]/g, '').includes(q))); };
   const CMDS = {
     help: ['list every command', () => Object.entries(CMDS).forEach(([k, v]) => v[0] && print(k.padEnd(11) + v[0]))],
-    open: ['open a project or page: open knights', (a) => { let q = a.join(''); if (q === 'fed' || q === 'keephimfed') q = 'now'; const p = VIEWS.includes(q) ? null : find(q); if (!q) throw 'open what? try: open ' + P.projects[1].id; if (!p && !VIEWS.includes(q)) throw 'nothing called ' + a.join(' ') + '. type ls to see everything'; go(p ? '#/work/' + p.id : '#/' + (q === 'home' ? '' : q)); return true; }],
+    open: ['open a project or page: open knights', (a) => { let q = a.join(''); if (q === 'fed' || q === 'keephimfed') q = 'now'; if (q === 'resume' || q === 'cv') return CMDS.resume[1](); const p = VIEWS.includes(q) ? null : find(q); if (!q) throw 'open what? try: open ' + P.projects[1].id; if (!p && !VIEWS.includes(q)) throw 'nothing called ' + a.join(' ') + '. type ls to see everything'; go(p ? '#/work/' + p.id : '#/' + (q === 'home' ? '' : q)); return true; }],
     ls: ['list the projects', () => P.projects.forEach((p) => print(p.id.padEnd(14) + p.kind))],
+    resume: ['open my resume', () => { $('#nav-resume').click(); print('opened in a new tab'); }],
     home: ['', () => CMDS.open[1](['home'])], work: ['all projects', () => CMDS.open[1](['work'])], now: ['what I am working on', () => CMDS.open[1](['now'])], about: ['who I am', () => CMDS.open[1](['about'])], skills: ['what I use', () => CMDS.open[1](['skills'])], contact: ['write to me', () => CMDS.open[1](['contact'])],
     email: ['copy my address', async () => print(await copyMail(), 'acc')],
     github: ['open my GitHub', () => { window.open('https://github.com/chirrupings123', '_blank', 'noopener'); print('opened in a new tab'); }],
@@ -116,7 +117,7 @@
   addEventListener('keydown', (e) => {
     if (!$('#boot').hidden || e.metaKey || e.ctrlKey || e.altKey) return; if (!$('#hijack').hidden) { if (e.key === 'Escape') endHijack(); return; }
     const t = e.target; if (/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
-    if (e.key === '/') { e.preventDefault(); inp.focus(); } else if (/^[1-6]$/.test(e.key)) go('#/' + (e.key === '1' ? '' : VIEWS[e.key - 1])); else if (e.key === 'Escape') { if (/^#\/work\/./.test(location.hash)) go('#/work'); else if (location.hash.length > 2) go('#/'); }
+    if (e.key === '/') { e.preventDefault(); inp.focus(); } else if (e.key === '7') $('#nav-resume').click(); else if (/^[1-6]$/.test(e.key)) go('#/' + (e.key === '1' ? '' : VIEWS[e.key - 1])); else if (e.key === 'Escape') { if (/^#\/work\/./.test(location.hash)) go('#/work'); else if (location.hash.length > 2) go('#/'); }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !$('#v-work').hidden) { e.preventDefault(); const rows = $$('.w-row'), i = rows.indexOf(document.activeElement); rows[i < 0 ? 0 : P.clamp(i + (e.key === 'ArrowDown' ? 1 : -1), 0, rows.length - 1)].focus(); }
     else if (/^[a-z]$/i.test(e.key) && !t.closest('.demo')) inp.focus(); // the letter then lands in the command line
   });
