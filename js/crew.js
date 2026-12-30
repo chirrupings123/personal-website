@@ -20,6 +20,20 @@
   /* one gag per photo; t = ms since he showed up, x and y = where the photo starts */
   const GAG = {
     oops(g, x, y, t) { const m = t < 350 ? null : t < 1500 ? HUH : t < 1620 ? P.FACE.blink : P.FACE.dead; if (m) [[123, 64], [163, 65]].forEach(([a, b]) => { glass(g, x + a, y + b, 15, 9); glyph(g, m, x + a, y + b, m === HUH ? 3 : 2, m === HUH ? P.col.acc : P.col.flesh); }); },
+    talk(g, x, y, t, f) { // pookie eyes: huge, wet, sparkly. They blink, follow the pointer, and go to hearts on a new project
+      const [lx, ly] = f.look || [0, 0], blink = t > 1500 && t % 3700 < 140, disc = (cx, cy, rx, ry, c) => { g.fillStyle = c; for (let j = -ry; j <= ry; j++) { const k = Math.round(rx * Math.sqrt(1 - (j / (ry + 0.6)) ** 2)); g.fillRect(cx - k, cy + j, k * 2 + 1, 1); } }, dark = '#0B0D0A', milk = '#F4F0DF';
+      [[123, 65, -1], [163, 66, 1]].forEach(([a, b, out]) => {
+        const X = x + a, Y = y + b; disc(X, Y, 17, 15, dark);
+        if (blink) { g.fillStyle = milk; for (let k = -11; k <= 11; k++) g.fillRect(X + k, Y + 3 - Math.round((k * k) / 20), 1, 3); }
+        else {
+          disc(X, Y, 15, 13, milk); const px = X + Math.round(lx * 3), py = Y + 1 + Math.round(ly * 2);
+          if (t < 1000) glyph(g, P.FACE.love, X, Y + 1, t % 400 < 200 ? 3 : 4, P.col.flesh);
+          else { disc(px, py, 11, 11, dark); disc(px, py + 6, 7, 3, P.col.acc); disc(px - 4, py - 4, 4, 4, milk); disc(px + 5, py + 2, 2, 2, milk); if (t % 1800 < 900) g.fillRect(px + 4, py - 6, 2, 2); }
+        }
+        g.fillStyle = dark; for (let k = 0; k < 3; k++) for (let n = 0; n < 5; n++) g.fillRect(X + out * (12 + k * 2 + n) - 1, Y - 11 + k * 4 - (3 - k) * (n >> 1), 2, 2); // lashes
+        g.fillStyle = P.col.flesh; for (let k = 0; k < 3; k++) for (let n = 0; n < 5; n++) g.fillRect(X + out * 5 - 6 + k * 5 - (n >> 1), Y + 20 + n, 2, 1); // blush
+      });
+    },
     stare(g, x, y, t) {
       const k = t % 5200, l = [[116, 65], [148, 65]]; if (k < 420) return; const m = k < 1700 ? HUH : k < 1820 ? P.FACE.blink : k < 3300 ? P.FACE.dead : null;
       if (m) l.forEach(([a, b]) => { glass(g, x + a, y + b, 12, 7); glyph(g, m, x + a, y + b, 2, m === HUH ? P.col.acc : P.col.flesh); });
@@ -46,7 +60,7 @@
   };
 
   /* a figure on the page: tears sideways when the pointer runs over it, twitches now and then */
-  P.figure = (name, cell) => {
+  P.figure = (name, cell, gag = name) => {
     const s = crew[name], cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'fig'; cv.setAttribute('aria-hidden', 'true'); cv.width = s.w + M * 2; cv.height = s.h + T;
     const f = { name, cv, vx: 0, py: -99, off: Math.random() * 5000, t0: performance.now(), seen: false };
     f.size = (c) => { const q = Math.max(1, devicePixelRatio || 1); c = Math.max(0.5, Math.round(c * q) / q); cv.style.width = cv.width * c + 'px'; cv.style.height = cv.height * c + 'px'; f.cell = c; };
@@ -55,7 +69,7 @@
       const calm = !P.motion(), tw = !calm && (t + f.off) % 5400 < 150, live = Math.abs(f.vx) > 0.4; g.clearRect(0, 0, cv.width, cv.height);
       if (!live && !tw) g.drawImage(s.cv, M, T);
       else { const b = ((t / 5400) | 0) * 53 % s.h; for (let y = 0; y < s.h; y += 2) { let o = live ? f.vx * Math.exp(-((y - f.py) ** 2) / 380) : 0; if (tw && y > b && y < b + 18) o += 7; g.drawImage(s.cv, 0, y, s.w, 2, M + P.clamp(Math.round(o), -M, M), T + y, s.w, 2); } }
-      if (s.px && GAG[name]) GAG[name](g, M, T, calm ? 1400 : t - f.t0); // with motion off each gag holds one frame
+      if (s.px && GAG[gag]) GAG[gag](g, M, T, calm ? 1400 : t - f.t0, f); // with motion off each gag holds one frame
     };
     cv.addEventListener('pointermove', (e) => { f.vx = P.clamp(f.vx + e.movementX * 0.3, -14, 14); f.py = (e.clientY - cv.getBoundingClientRect().top) / f.cell - T; });
     f.size(cell); f.draw(performance.now()); figs.add(f); return f;
@@ -70,25 +84,51 @@
     popT = setTimeout(() => { cv.classList.add('gone'); const mine = pop; popT = setTimeout(() => { figs.delete(mine); cv.remove(); if (pop === mine) pop = null; }, 260); }, ms);
   };
 
-  /* a mistyped command: his own selfie in a comic burst, saying what they typed back to them */
-  let oops = null, oopsT = 0;
-  P.oops = (word) => {
-    clearTimeout(oopsT); if (oops) { figs.delete(oops.f); oops.d.remove(); } const { el } = P, c = small() ? 1 : 1.5, W = 300, H = 262, d = el('div', 'oops'), bg = document.createElement('canvas'), g = bg.getContext('2d'), f = P.figure('oops', c), px = crew.oops.px; bg.width = W; bg.height = H; bg.style.width = W * c + 'px'; bg.style.height = H * c + 'px'; d.setAttribute('aria-hidden', 'true');
+  /* the comic burst behind his own selfie, with the inked contour */
+  const W = 300, H = 262;
+  function burst(bg) {
+    const g = bg.getContext('2d'), px = crew.oops.px; bg.width = W; bg.height = H;
     const star = (x, y, cx, cy, n, r0, r1, sq) => { const a = (Math.atan2((y - cy) / sq, x - cx) / Math.PI / 2 + 1) * n, i = Math.floor(a) % n, k = Math.abs((a % 1) - 0.5) * 2; return Math.hypot(x - cx, (y - cy) / sq) - (r0 + (r1 - r0) * (1 - k) * (0.72 + ((i * 37) % 11) / 36)); };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // outer burst, inner burst, halftone fading in from the edge
       const o = star(x, y, 150, 158, 17, 104, 172, 0.92); if (o > 0) continue; const q = star(x, y, 150, 158, 13, 78, 128, 0.92), u = (x + y) % 10 - 5, v = (x - y + 1000) % 10 - 5, dot = Math.hypot(u, v) < P.clamp(4.6 + q / 9, 0, 4.4);
       g.fillStyle = o > -4 ? P.col['on-acc'] : q > 0 ? P.col.acc : q > -3 ? P.col['on-acc'] : dot ? P.col['on-acc'] : P.col.flesh; g.fillRect(x, y, 1, 1);
     }
     if (px) { g.fillStyle = P.col['on-acc']; for (let y = 0; y < crew.oops.h; y++) for (let x = 0; x < crew.oops.w; x++) if (px.rim[y * crew.oops.w + x]) g.fillRect(x + 6 - 4, y + H - crew.oops.h - 4, 9, 9); } // the inked contour
+  }
+
+  const host = $('#w-me');
+
+  /* a mistyped command: his own selfie in a comic burst, saying what they typed back to them */
+  let oops = null, oopsT = 0;
+  P.oops = (word) => {
+    clearTimeout(oopsT); if (oops) { figs.delete(oops.f); oops.d.remove(); } const { el } = P, c = small() ? 1 : 1.5, d = el('div', 'oops'), bg = document.createElement('canvas'), f = P.figure('oops', c); bg.style.width = W * c + 'px'; bg.style.height = H * c + 'px'; d.setAttribute('aria-hidden', 'true');
+    burst(bg);
     const sit = () => { const r = $('#drop'); d.style.bottom = $('.cmd').clientHeight + (r.hidden ? 0 : r.offsetHeight - 6) + 'px'; }; f.tick = sit; sit(); requestAnimationFrame(sit); f.cv.style.left = (6 - M) * c + 'px'; // he stands behind the message box, however tall it is
-    const said = String(word).slice(0, 14); d.append(bg, f.cv, el('b', '', 'Nope!'), el('span', 'huh', said + '?!')); d.style.width = W * c + 'px'; d.style.height = H * c + 'px'; $('.cmd').append(d); const mine = (oops = { d, f });
-    oopsT = setTimeout(() => { d.classList.add('gone'); oopsT = setTimeout(() => { figs.delete(f); d.remove(); if (oops === mine) oops = null; }, 260); }, 3400);
+    const said = String(word).slice(0, 14); d.append(bg, f.cv, el('b', '', 'Nope!'), el('span', 'huh', said + '?!')); d.style.width = W * c + 'px'; d.style.height = H * c + 'px'; $('.cmd').append(d); host.classList.add('away'); const mine = (oops = { d, f });
+    oopsT = setTimeout(() => { d.classList.add('gone'); oopsT = setTimeout(() => { figs.delete(f); d.remove(); if (oops === mine) { oops = null; host.classList.remove('away'); } }, 260); }, 3400);
   };
 
   /* fixed spots: the ledge he leans on is the top edge of the form, 147 rows down the photo */
   const lean = P.figure('lean', 1.4), about = P.figure('smug', 2); $('#lean').append(lean.cv); $('#about-me').append(about.cv);
   const place = () => about.size(small() ? 1.35 : 2); place(); addEventListener('resize', place);
   let leanW = 0; lean.tick = () => { const w = $('#lean').clientWidth; if (!w || w === leanW) return; leanW = w; lean.size(Math.floor(Math.min(1.5, w / lean.cv.width) * 4) / 4); $('#lean').style.height = Math.round((147 + T) * lean.cell) + 'px'; }; // never wider than the form
+
+  /* the Work page: he stands beside the list and does the talking, whichever project is picked */
+  const talk = P.figure('oops', 1.5, 'talk'), tbg = document.createElement('canvas'), say = $('#w-say'); host.append(tbg, talk.cv); let sized = '';
+  const ink = () => { burst(tbg); sized = ''; }; P.onSkin.push(ink); ink(); const wait = setInterval(() => { if (crew.oops.px) { clearInterval(wait); ink(); } }, 60);
+  const tallest = () => { // the longest thing he has to say, so he keeps one size while the bubble changes
+    const n = say.cloneNode(true), [lead, sum, tags] = n.children; n.removeAttribute('id'); n.style.cssText = 'position:absolute;visibility:hidden;left:0;right:0'; $('#w-peek').append(n);
+    const h = Math.max(...P.projects.map((p) => { lead.textContent = p.lead; sum.textContent = p.sum; tags.textContent = ''; p.stack.forEach((x) => tags.append(P.el('li', '', x))); return n.offsetHeight; })); n.remove(); return h;
+  };
+  let ptr = null; addEventListener('pointermove', (e) => (ptr = [e.clientX, e.clientY]), { passive: true });
+  talk.tick = () => {
+    if (ptr) { const q = talk.cv.getBoundingClientRect(); talk.look = [P.clamp((ptr[0] - q.left - q.width * 0.55) / 260, -1, 1), P.clamp((ptr[1] - q.top - q.height * 0.4) / 200, -1, 1)]; }
+    const box = $('#w-peek'), wide = innerWidth > 1060, key = box.clientWidth + ',' + (wide ? $('#v-work').clientHeight : 0); if (!box.clientWidth || key === sized) return; sized = key;
+    const fit = () => (box.clientHeight - tallest() - 20) / 196; box.classList.remove('tight'); if (wide && fit() < 0.95) box.classList.add('tight'); // short windows: he says the headline only
+    const room = wide ? fit() : 1.25, c = Math.floor(P.clamp(Math.min(room, box.clientWidth / W), 0.75, 1.75) * 4) / 4; // his top spikes tuck behind the bubble
+    talk.size(c); talk.cv.style.left = (6 - M) * talk.cell + 'px'; tbg.style.width = host.style.width = W * talk.cell + 'px'; tbg.style.height = host.style.height = H * talk.cell + 'px'; host.style.left = wide ? (box.clientWidth - W * talk.cell) / 2 + 'px' : '';
+  };
+  P.sayWork = () => { talk.restart(); for (const n of [say, host]) { n.classList.remove('new'); void n.offsetWidth; n.classList.add('new'); } };
 
   /* nobody has touched anything for a while: he comes to check on you */
   const peek = P.figure('stare', 2); peek.cv.classList.add('peek'); $('#stage').append(peek.cv); let last = performance.now(), rest = 0;

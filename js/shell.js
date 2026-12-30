@@ -7,7 +7,7 @@
   let picked = null;
   function pick(p) {
     if (p === picked) return; picked = p; $$('.w-row').forEach((r) => r.classList.toggle('on', r.dataset.id === p.id));
-    $('#w-lead').textContent = p.lead; $('#w-sum').textContent = p.sum; const t = $('#w-tags'); t.textContent = ''; p.stack.forEach((s) => t.append(el('li', '', s)));
+    $('#w-lead').textContent = p.lead; $('#w-sum').textContent = p.sum; const t = $('#w-tags'); t.textContent = ''; p.stack.forEach((s) => t.append(el('li', '', s))); P.sayWork();
   }
   P.projects.forEach((p) => { const a = el('a', 'w-row'); a.href = '#/work/' + p.id; a.dataset.id = p.id; a.append(el('b', '', p.name), el('small', '', p.kind)); a.addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) { if (document.activeElement.classList.contains('w-row') && document.activeElement !== a) document.activeElement.blur(); pick(p); } }); a.addEventListener('focus', () => pick(p)); $('#w-list').append(a); });
   pick(P.projects[0]);

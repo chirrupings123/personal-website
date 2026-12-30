@@ -26,12 +26,13 @@
   /* draws a 16-row string bitmap: '#' ink, 'a' accent */
   P.bitmap = (ctx, map, x, y, s, ink, acc) => map.split('|').forEach((row, j) => [...row].forEach((c, i) => { if (c === '#' || c === 'a') { ctx.fillStyle = c === 'a' ? acc : ink; ctx.fillRect(x + i * s, y + j * s, s, s); } }));
 
-  /* ---- sound: synthesised, off until asked for ---- */
-  let ac = null;
+  /* ---- sound: synthesised, on unless the visitor turned it off. Browsers stay silent until the first click or key,
+     so nothing is queued before that; otherwise it would all play at once ---- */
+  let ac = null, touched = false; ['pointerdown', 'keydown', 'touchend'].forEach((k) => addEventListener(k, () => (touched = true), { capture: true, passive: true }));
   const snd = (P.snd = {
-    on: false,
+    on: P.store.get('sound', 'on') !== 'off',
     tone(f, d = 0.06, type = 'square', v = 0.035, to) {
-      if (!this.on) return;
+      if (!this.on || !touched) return;
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
       o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
@@ -41,7 +42,8 @@
     key() { this.tone(1700 + Math.random() * 500, 0.012, 'square', 0.012); }, ok() { this.tone(880, 0.05); setTimeout(() => this.tone(1320, 0.07), 55); },
     err() { this.tone(240, 0.24, 'sawtooth', 0.05, 80); }, nav() { this.tone(260, 0.1, 'triangle', 0.06, 900); }, hit() { this.tone(180, 0.09, 'square', 0.05, 60); }, slam() { this.tone(90, 0.3, 'sawtooth', 0.08, 40); },
   });
-  P.setSound = (on) => { snd.on = on; P.$('#c-sound span').textContent = on ? 'on' : 'off'; if (on) snd.ok(); };
+  P.setSound = (on) => { snd.on = on; P.store.set('sound', on ? 'on' : 'off'); P.$('#c-sound span').textContent = on ? 'on' : 'off'; if (on) snd.ok(); };
+  P.$('#c-sound span').textContent = snd.on ? 'on' : 'off';
 
   /* ---- wallpaper: quarter resolution, 10 frames a second ---- */
   const wall = P.$('#wall'), wc = wall.getContext('2d'); let W = 0, H = 0, cols = [];
