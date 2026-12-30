@@ -54,7 +54,6 @@
       const k = t % 6400, hop = k < 700 ? Math.abs(Math.sin(k / 111)) * 7 : 0, land = Math.min(1, t / 900), bx = x + 238 + Math.round((1 - land) * 46), by = y + 98 - Math.round(hop) - Math.round((1 - land) * 80); glyph(g, k % 3200 < 1600 ? BIRD : BIRD.map((r) => [...r].reverse().join('')), bx, by, 3, P.col.acc);
     },
     spider(g, x, y, t) {
-      const k = t % 3600, sq = k < 160 ? 1 : k > 1500 && k < 2500 ? 7 : 11; glass(g, x + 109, y + 37, 9, 12); g.fillStyle = k > 1500 && k < 2500 ? P.col.flesh : P.col.acc; for (let j = -sq; j <= sq; j++) { const q = Math.round(7 * Math.sqrt(1 - (j / (sq + 0.6)) ** 2)); g.fillRect(x + 109 - q, y + 37 + j, q * 2 + 1, 1); }
       const drop = Math.round(34 + Math.sin(t / 620) * 22 + Math.min(1, t / 700) * 14); g.fillStyle = P.col.ink; g.fillRect(x + 18, y + 72, 1, drop); glyph(g, BUG, x + 18.5, y + 76 + drop, 2, P.col.flesh);
     },
   };
