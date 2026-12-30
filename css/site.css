@@ -229,7 +229,7 @@ form.win { align-self: start; } .form { padding: 14px 16px 16px; gap: 12px; }
 /* ============ the other photos ============ */
 .fig { touch-action: pan-y; }
 .pop { position: absolute; right: 34px; bottom: 100%; z-index: 41; pointer-events: none; animation: popUp .22s steps(4) both; } .pop.gone { animation: popDown .24s steps(4) both; } @keyframes popUp { from { transform: translateY(100%); } 75% { transform: translateY(-10px); } } @keyframes popDown { to { transform: translateY(100%); visibility: hidden; } }
-.cmd { clip-path: inset(-100vh 0 0 0); }
+.cmd { clip-path: inset(-100vh 0 0 0); z-index: 35; }
 .oops { position: absolute; right: 26px; bottom: 100%; z-index: 38; pointer-events: none; transform-origin: 50% 100%; animation: oopsIn .3s steps(5) both, rattle .4s steps(4) .3s; } .oops canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; } .oops.gone { animation: popDown .24s steps(4) both; }
 @keyframes oopsIn { 0% { transform: scale(.2) rotate(-14deg); } 70% { transform: scale(1.18) rotate(4deg); } 100% { transform: none; } } @keyframes rattle { 25% { transform: translate(-7px, 3px) rotate(-1.5deg); } 50% { transform: translate(6px, -4px) rotate(1deg); } 75% { transform: translate(-3px, 2px); } }
 .oops b { position: absolute; left: -4%; top: 3%; font: 400 84px/.8 var(--display); text-transform: uppercase; color: #E2DCC4; transform: rotate(-9deg); -webkit-text-stroke: 12px var(--on-acc); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--on-acc); animation: slam .16s steps(3) .22s both; }
